@@ -1,0 +1,36 @@
+# kondi.com — single box: the Laravel site + Caddy for TLS.
+services:
+  site:
+    image: ghcr.io/thispointon/kondi-com:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      APP_NAME: Kondi
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: https://kondi.com
+      APP_KEY: ${APP_KEY}
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      LOG_CHANNEL: stderr
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY}
+      NVIDIA_BASE_URL: https://integrate.api.nvidia.com/v1
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL}
+
+volumes:
+  caddy_data:
+  caddy_config:
